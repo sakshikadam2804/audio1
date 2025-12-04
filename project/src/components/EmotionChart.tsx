@@ -47,26 +47,26 @@ export function EmotionChart({ emotions, dominantEmotion, confidence }: EmotionC
   const total = emotionEntries.reduce((sum, [, value]) => sum + value, 0);
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+    <div className="bg-gray-800/30 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-gray-700/50 animate-fade-in">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Emotion Analysis</h2>
+        <h2 className="text-2xl font-bold text-gray-200">Emotion Analysis</h2>
         <div className="flex space-x-2">
           <button
             onClick={() => setChartType('bar')}
-            className={`p-2 rounded-lg transition-colors ${
+            className={`p-2 rounded-lg transition-all duration-300 ${
               chartType === 'bar'
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-lg shadow-cyan-500/50'
+                : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-cyan-300'
             }`}
           >
             <BarChart3 className="w-5 h-5" />
           </button>
           <button
             onClick={() => setChartType('pie')}
-            className={`p-2 rounded-lg transition-colors ${
+            className={`p-2 rounded-lg transition-all duration-300 ${
               chartType === 'pie'
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-lg shadow-cyan-500/50'
+                : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-cyan-300'
             }`}
           >
             <PieChart className="w-5 h-5" />
@@ -74,20 +74,20 @@ export function EmotionChart({ emotions, dominantEmotion, confidence }: EmotionC
         </div>
       </div>
 
-      <div className="mb-8 p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200">
+      <div className="mb-8 p-6 bg-gradient-to-br from-cyan-500/10 to-teal-500/10 rounded-xl border border-cyan-500/30 backdrop-blur-sm">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-gray-600 mb-1">Dominant Emotion</p>
+            <p className="text-sm font-medium text-gray-400 mb-1">Dominant Emotion</p>
             <div className="flex items-center space-x-2">
-              <span className="text-4xl">{emotionEmojis[dominantEmotion]}</span>
-              <span className="text-3xl font-bold text-gray-800 capitalize">
+              <span className="text-4xl animate-bounce-slow">{emotionEmojis[dominantEmotion]}</span>
+              <span className="text-3xl font-bold text-gray-200 capitalize">
                 {dominantEmotion}
               </span>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-sm font-medium text-gray-600 mb-1">Confidence</p>
-            <p className="text-3xl font-bold text-blue-600">
+            <p className="text-sm font-medium text-gray-400 mb-1">Confidence</p>
+            <p className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-teal-400 bg-clip-text text-transparent">
               {(confidence * 100).toFixed(1)}%
             </p>
           </div>
@@ -96,29 +96,30 @@ export function EmotionChart({ emotions, dominantEmotion, confidence }: EmotionC
 
       {chartType === 'bar' ? (
         <div className="space-y-4">
-          {emotionEntries.map(([emotion, value]) => (
-            <div key={emotion} className="space-y-2">
+          {emotionEntries.map(([emotion, value], index) => (
+            <div key={emotion} className="space-y-2 animate-slide-in" style={{ animationDelay: `${index * 50}ms` }}>
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center space-x-2">
                   <span className="text-xl">{emotionEmojis[emotion]}</span>
-                  <span className="font-medium text-gray-700 capitalize">
+                  <span className="font-medium text-gray-300 capitalize">
                     {emotion}
                   </span>
                 </div>
-                <span className="font-semibold text-gray-800">
+                <span className="font-semibold text-gray-200">
                   {(value * 100).toFixed(1)}%
                 </span>
               </div>
-              <div className="relative h-8 bg-gray-100 rounded-full overflow-hidden">
+              <div className="relative h-8 bg-gray-700/50 rounded-full overflow-hidden backdrop-blur-sm">
                 <div
-                  className="absolute inset-y-0 left-0 rounded-full transition-all duration-1000 ease-out flex items-center justify-end px-3"
+                  className="absolute inset-y-0 left-0 rounded-full transition-all duration-1000 ease-out flex items-center justify-end px-3 shadow-lg"
                   style={{
                     width: `${(value / total) * 100}%`,
                     backgroundColor: emotionColors[emotion],
+                    boxShadow: `0 0 20px ${emotionColors[emotion]}40`,
                   }}
                 >
                   {value > 0.1 && (
-                    <span className="text-xs font-bold text-gray-800">
+                    <span className="text-xs font-bold text-gray-900">
                       {(value * 100).toFixed(1)}%
                     </span>
                   )}
@@ -155,11 +156,14 @@ export function EmotionChart({ emotions, dominantEmotion, confidence }: EmotionC
                       d={`M 100 100 L ${x1} ${y1} A 80 80 0 ${largeArc} 1 ${x2} ${y2} Z`}
                       fill={emotionColors[emotion]}
                       className="transition-all duration-1000 hover:opacity-80 cursor-pointer"
+                      style={{
+                        filter: `drop-shadow(0 0 8px ${emotionColors[emotion]}60)`,
+                      }}
                     />
                   );
                 });
               })()}
-              <circle cx="100" cy="100" r="50" fill="white" />
+              <circle cx="100" cy="100" r="50" fill="#1f2937" />
             </svg>
           </div>
 
@@ -167,17 +171,17 @@ export function EmotionChart({ emotions, dominantEmotion, confidence }: EmotionC
             {emotionEntries.map(([emotion, value]) => (
               <div
                 key={emotion}
-                className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-700/30 transition-colors"
               >
                 <div
-                  className="w-4 h-4 rounded-full flex-shrink-0"
+                  className="w-4 h-4 rounded-full flex-shrink-0 shadow-sm"
                   style={{ backgroundColor: emotionColors[emotion] }}
                 />
                 <span className="text-lg">{emotionEmojis[emotion]}</span>
-                <span className="text-sm font-medium text-gray-700 capitalize flex-1">
+                <span className="text-sm font-medium text-gray-300 capitalize flex-1">
                   {emotion}
                 </span>
-                <span className="text-sm font-semibold text-gray-800">
+                <span className="text-sm font-semibold text-gray-200">
                   {(value * 100).toFixed(1)}%
                 </span>
               </div>

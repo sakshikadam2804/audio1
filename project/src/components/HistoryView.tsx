@@ -89,13 +89,13 @@ export function HistoryView({ analyses, onDelete, onSelect }: HistoryViewProps) 
 
   if (analyses.length === 0) {
     return (
-      <div className="bg-white rounded-2xl shadow-lg p-12 border border-gray-100">
+      <div className="bg-gray-800/30 backdrop-blur-md rounded-2xl shadow-xl p-12 border border-gray-700/50">
         <div className="text-center">
-          <div className="w-20 h-20 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4">
+          <div className="w-20 h-20 mx-auto bg-gray-700/50 rounded-full flex items-center justify-center mb-4">
             <Clock className="w-10 h-10 text-gray-400" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">No History Yet</h3>
-          <p className="text-gray-500">
+          <h3 className="text-xl font-semibold text-gray-200 mb-2">No History Yet</h3>
+          <p className="text-gray-400">
             Record or upload audio to start analyzing emotions
           </p>
         </div>
@@ -104,19 +104,20 @@ export function HistoryView({ analyses, onDelete, onSelect }: HistoryViewProps) 
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-gray-100">
-      <div className="p-6 border-b border-gray-100">
-        <h2 className="text-2xl font-bold text-gray-800">Analysis History</h2>
-        <p className="text-sm text-gray-500 mt-1">{analyses.length} total analyses</p>
+    <div className="bg-gray-800/30 backdrop-blur-md rounded-2xl shadow-xl border border-gray-700/50">
+      <div className="p-6 border-b border-gray-700/50">
+        <h2 className="text-2xl font-bold text-gray-200">Analysis History</h2>
+        <p className="text-sm text-gray-400 mt-1">{analyses.length} total analyses</p>
       </div>
 
-      <div className="divide-y divide-gray-100 max-h-96 overflow-y-auto">
-        {analyses.map((analysis) => {
+      <div className="divide-y divide-gray-700/50 max-h-96 overflow-y-auto">
+        {analyses.map((analysis, index) => {
           const emotion = analysis.emotions.dominant_emotion;
           return (
             <div
               key={analysis.id}
-              className="p-4 hover:bg-gray-50 transition-colors cursor-pointer"
+              className="p-4 hover:bg-gray-700/30 transition-all duration-300 cursor-pointer animate-slide-in"
+              style={{ animationDelay: `${index * 50}ms` }}
               onClick={() => onSelect(analysis)}
             >
               <div className="flex items-center justify-between">
@@ -125,15 +126,15 @@ export function HistoryView({ analyses, onDelete, onSelect }: HistoryViewProps) 
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center space-x-2 mb-1">
-                      <h3 className="text-lg font-semibold text-gray-800 capitalize">
+                      <h3 className="text-lg font-semibold text-gray-200 capitalize">
                         {emotion}
                       </h3>
-                      <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
+                      <span className="px-2 py-1 bg-cyan-500/20 text-cyan-300 text-xs font-medium rounded-full border border-cyan-500/30">
                         {(analysis.emotions.confidence * 100).toFixed(0)}%
                       </span>
                     </div>
 
-                    <div className="flex items-center space-x-3 text-xs text-gray-500">
+                    <div className="flex items-center space-x-3 text-xs text-gray-400">
                       <div className="flex items-center space-x-1">
                         {analysis.source_type === 'recorded' ? (
                           <Mic className="w-3 h-3" />
@@ -148,7 +149,7 @@ export function HistoryView({ analyses, onDelete, onSelect }: HistoryViewProps) 
                       <span>{formatDate(analysis.created_at)}</span>
                     </div>
 
-                    <p className="text-xs text-gray-400 mt-1 truncate">
+                    <p className="text-xs text-gray-500 mt-1 truncate">
                       {analysis.audio_filename}
                     </p>
                   </div>
@@ -157,12 +158,12 @@ export function HistoryView({ analyses, onDelete, onSelect }: HistoryViewProps) 
                 <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
                   <button
                     onClick={() => togglePlayback(analysis)}
-                    className="p-2 hover:bg-blue-100 rounded-lg transition-colors group"
+                    className="p-2 hover:bg-cyan-500/20 rounded-lg transition-all duration-300 group"
                   >
                     {playingId === analysis.id ? (
-                      <Pause className="w-5 h-5 text-blue-600" />
+                      <Pause className="w-5 h-5 text-cyan-400" />
                     ) : (
-                      <Play className="w-5 h-5 text-gray-600 group-hover:text-blue-600" />
+                      <Play className="w-5 h-5 text-gray-400 group-hover:text-cyan-400" />
                     )}
                   </button>
 
@@ -172,9 +173,9 @@ export function HistoryView({ analyses, onDelete, onSelect }: HistoryViewProps) 
                         onDelete(analysis.id);
                       }
                     }}
-                    className="p-2 hover:bg-red-100 rounded-lg transition-colors group"
+                    className="p-2 hover:bg-red-500/20 rounded-lg transition-all duration-300 group"
                   >
-                    <Trash2 className="w-5 h-5 text-gray-400 group-hover:text-red-600" />
+                    <Trash2 className="w-5 h-5 text-gray-500 group-hover:text-red-400" />
                   </button>
                 </div>
               </div>

@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Brain, Sparkles, History, TrendingUp } from 'lucide-react';
+import { Brain, Sparkles, History, TrendingUp, BarChart2 } from 'lucide-react';
 import { AudioRecorder } from './components/AudioRecorder';
 import { AudioUploader } from './components/AudioUploader';
 import { EmotionChart } from './components/EmotionChart';
 import { HistoryView } from './components/HistoryView';
+import { EmotionTrends } from './components/EmotionTrends';
 import { EmotionAnalysis } from './lib/supabase';
 import {
   analyzeEmotion,
@@ -13,7 +14,7 @@ import {
   deleteAnalysis,
 } from './lib/emotionApi';
 
-type View = 'analyze' | 'history';
+type View = 'analyze' | 'history' | 'trends';
 
 function App() {
   const [currentView, setCurrentView] = useState<View>('analyze');
@@ -133,19 +134,22 @@ function App() {
   const stats = getEmotionStats();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/20 via-transparent to-transparent"></div>
+      <div className="absolute inset-0 opacity-5 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:50px_50px]"></div>
+
+      <div className="max-w-7xl mx-auto px-4 py-8 relative z-10">
         <header className="mb-8">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-6 animate-fade-in">
             <div className="flex items-center space-x-3">
-              <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl shadow-lg">
+              <div className="p-3 bg-gradient-to-br from-cyan-500 via-teal-500 to-emerald-500 rounded-2xl shadow-lg shadow-cyan-500/50 animate-pulse-slow">
                 <Brain className="w-8 h-8 text-white" />
               </div>
               <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 bg-clip-text text-transparent animate-gradient">
                   Voice Emotion Analyzer
                 </h1>
-                <p className="text-gray-600 mt-1">
+                <p className="text-gray-400 mt-1">
                   Discover the emotions in your voice with AI
                 </p>
               </div>
@@ -153,11 +157,11 @@ function App() {
 
             {stats && (
               <div className="hidden md:flex items-center space-x-4">
-                <div className="px-4 py-2 bg-white rounded-xl border border-gray-200 shadow-sm">
+                <div className="px-4 py-2 bg-gray-800/50 backdrop-blur-sm rounded-xl border border-cyan-500/30 shadow-lg">
                   <div className="flex items-center space-x-2">
-                    <TrendingUp className="w-4 h-4 text-blue-600" />
-                    <span className="text-sm text-gray-600">
-                      <span className="font-bold text-gray-800">{stats.totalAnalyses}</span> Analyses
+                    <TrendingUp className="w-4 h-4 text-cyan-400" />
+                    <span className="text-sm text-gray-400">
+                      <span className="font-bold text-cyan-300">{stats.totalAnalyses}</span> Analyses
                     </span>
                   </div>
                 </div>
@@ -165,13 +169,13 @@ function App() {
             )}
           </div>
 
-          <nav className="flex space-x-2 bg-white rounded-xl p-2 shadow-sm border border-gray-100">
+          <nav className="flex space-x-2 bg-gray-800/30 backdrop-blur-md rounded-xl p-2 shadow-lg border border-gray-700/50">
             <button
               onClick={() => setCurrentView('analyze')}
-              className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all ${
+              className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
                 currentView === 'analyze'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md'
-                  : 'text-gray-600 hover:bg-gray-50'
+                  ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-lg shadow-cyan-500/50'
+                  : 'text-gray-400 hover:bg-gray-700/50 hover:text-cyan-300'
               }`}
             >
               <Sparkles className="w-5 h-5" />
@@ -179,26 +183,37 @@ function App() {
             </button>
             <button
               onClick={() => setCurrentView('history')}
-              className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all ${
+              className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
                 currentView === 'history'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md'
-                  : 'text-gray-600 hover:bg-gray-50'
+                  ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-lg shadow-cyan-500/50'
+                  : 'text-gray-400 hover:bg-gray-700/50 hover:text-cyan-300'
               }`}
             >
               <History className="w-5 h-5" />
               <span>History</span>
               {analyses.length > 0 && (
-                <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-bold rounded-full">
+                <span className="px-2 py-0.5 bg-cyan-500/20 text-cyan-300 text-xs font-bold rounded-full border border-cyan-500/30">
                   {analyses.length}
                 </span>
               )}
+            </button>
+            <button
+              onClick={() => setCurrentView('trends')}
+              className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
+                currentView === 'trends'
+                  ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-lg shadow-cyan-500/50'
+                  : 'text-gray-400 hover:bg-gray-700/50 hover:text-cyan-300'
+              }`}
+            >
+              <BarChart2 className="w-5 h-5" />
+              <span>Trends</span>
             </button>
           </nav>
         </header>
 
         <main>
           {currentView === 'analyze' ? (
-            <div className="grid lg:grid-cols-2 gap-6">
+            <div className="grid lg:grid-cols-2 gap-6 animate-slide-up">
               <div className="space-y-6">
                 <AudioRecorder
                   onRecordingComplete={handleRecordingComplete}
@@ -207,10 +222,10 @@ function App() {
 
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-300"></div>
+                    <div className="w-full border-t border-gray-700"></div>
                   </div>
                   <div className="relative flex justify-center">
-                    <span className="px-4 bg-gradient-to-br from-blue-50 via-white to-blue-50 text-sm text-gray-500 font-medium">
+                    <span className="px-4 bg-gradient-to-br from-gray-900 via-black to-gray-900 text-sm text-gray-500 font-medium">
                       OR
                     </span>
                   </div>
@@ -230,15 +245,15 @@ function App() {
                     confidence={currentAnalysis.emotions.confidence}
                   />
                 ) : (
-                  <div className="bg-white rounded-2xl shadow-lg p-12 border border-gray-100 h-full flex items-center justify-center">
+                  <div className="bg-gray-800/30 backdrop-blur-md rounded-2xl shadow-lg border border-gray-700/50 p-12 h-full flex items-center justify-center">
                     <div className="text-center">
-                      <div className="w-20 h-20 mx-auto bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mb-4">
-                        <Sparkles className="w-10 h-10 text-blue-600" />
+                      <div className="w-20 h-20 mx-auto bg-gradient-to-br from-cyan-500/20 to-teal-500/20 rounded-full flex items-center justify-center mb-4 animate-pulse-slow border border-cyan-500/30">
+                        <Sparkles className="w-10 h-10 text-cyan-400" />
                       </div>
-                      <h3 className="text-xl font-semibold text-gray-700 mb-2">
+                      <h3 className="text-xl font-semibold text-gray-200 mb-2">
                         Ready to Analyze
                       </h3>
-                      <p className="text-gray-500 max-w-sm">
+                      <p className="text-gray-400 max-w-sm">
                         Record your voice or upload an audio file to see the emotional analysis
                       </p>
                     </div>
@@ -246,18 +261,22 @@ function App() {
                 )}
               </div>
             </div>
-          ) : (
-            <div className="space-y-6">
+          ) : currentView === 'history' ? (
+            <div className="space-y-6 animate-slide-up">
               <HistoryView
                 analyses={analyses}
                 onDelete={handleDelete}
                 onSelect={handleSelectAnalysis}
               />
             </div>
+          ) : (
+            <div className="animate-slide-up">
+              <EmotionTrends analyses={analyses} />
+            </div>
           )}
         </main>
 
-        <footer className="mt-12 text-center text-sm text-gray-500">
+        <footer className="mt-12 text-center text-sm text-gray-600">
           <p>
             Powered by advanced emotion detection algorithms
           </p>

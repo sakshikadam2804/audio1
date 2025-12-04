@@ -18,6 +18,7 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<NodeJS.Timeout>();
   const startTimeRef = useRef<number>(0);
+  const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     return () => {
@@ -26,6 +27,12 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
       }
       if (timerRef.current) {
         clearInterval(timerRef.current);
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
       }
     };
   }, []);
@@ -45,6 +52,7 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
 
       const audioContext = new AudioContext();
       const source = audioContext.createMediaStreamSource(stream);
@@ -70,9 +78,13 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
         const duration = (Date.now() - startTimeRef.current) / 1000;
         onRecordingComplete(audioBlob, duration);
 
-        stream.getTracks().forEach(track => track.stop());
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach(track => track.stop());
+          streamRef.current = null;
+        }
         if (audioContextRef.current) {
           audioContextRef.current.close();
+          audioContextRef.current = null;
         }
       };
 
@@ -115,7 +127,7 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+    <div className="bg-gray-800/30 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-gray-700/50">
       <div className="flex flex-col items-center space-y-6">
         <div className="relative">
           <button
@@ -123,9 +135,9 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
             disabled={isAnalyzing}
             className={`relative w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 ${
               isRecording
-                ? 'bg-red-500 hover:bg-red-600 scale-110'
-                : 'bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700'
-            } ${isAnalyzing ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer shadow-xl hover:shadow-2xl'}`}
+                ? 'bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 scale-110 shadow-lg shadow-red-500/50'
+                : 'bg-gradient-to-br from-cyan-500 via-teal-500 to-emerald-500 hover:from-cyan-600 hover:via-teal-600 hover:to-emerald-600'
+            } ${isAnalyzing ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer shadow-xl hover:shadow-2xl shadow-cyan-500/50 hover:scale-105'}`}
           >
             {isAnalyzing ? (
               <Loader2 className="w-10 h-10 text-white animate-spin" />
@@ -137,26 +149,32 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
           </button>
 
           {isRecording && (
-            <div
-              className="absolute inset-0 rounded-full border-4 border-red-400 animate-ping"
-              style={{ animationDuration: '1.5s' }}
-            />
+            <>
+              <div
+                className="absolute inset-0 rounded-full border-4 border-red-400/50 animate-ping"
+                style={{ animationDuration: '1.5s' }}
+              />
+              <div className="absolute inset-0 rounded-full border-2 border-red-400/30 animate-pulse" />
+            </>
           )}
         </div>
 
         {isRecording && (
           <>
             <div className="text-center">
-              <div className="text-3xl font-bold text-gray-800 tabular-nums">
+              <div className="text-3xl font-bold text-cyan-300 tabular-nums">
                 {formatTime(recordingTime)}
               </div>
-              <div className="text-sm text-gray-500 mt-1">Recording...</div>
+              <div className="text-sm text-gray-400 mt-1 flex items-center justify-center space-x-2">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                <span>Recording...</span>
+              </div>
             </div>
 
             <div className="w-full max-w-md">
-              <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="h-2 bg-gray-700/50 rounded-full overflow-hidden backdrop-blur-sm">
                 <div
-                  className="h-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-100"
+                  className="h-full bg-gradient-to-r from-cyan-500 via-teal-500 to-emerald-500 transition-all duration-100 shadow-lg"
                   style={{ width: `${audioLevel * 100}%` }}
                 />
               </div>
@@ -164,9 +182,10 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
                 {[...Array(20)].map((_, i) => (
                   <div
                     key={i}
-                    className="w-1 bg-blue-500 rounded-full transition-all duration-100"
+                    className="w-1.5 bg-gradient-to-t from-cyan-500 to-emerald-500 rounded-full transition-all duration-100 shadow-sm"
                     style={{
                       height: `${Math.max(8, audioLevel * 48 * (0.5 + Math.random()))}px`,
+                      opacity: audioLevel > 0.1 ? 1 : 0.3,
                     }}
                   />
                 ))}
@@ -176,15 +195,24 @@ export function AudioRecorder({ onRecordingComplete, isAnalyzing }: AudioRecorde
         )}
 
         {!isRecording && !isAnalyzing && (
-          <p className="text-gray-600 text-center max-w-md">
+          <p className="text-gray-400 text-center max-w-md">
             Click the microphone to start recording your voice. We'll analyze the emotion in your speech.
           </p>
         )}
 
         {isAnalyzing && (
-          <p className="text-gray-600 text-center max-w-md">
-            Analyzing your voice for emotions...
-          </p>
+          <div className="text-center space-y-2">
+            <p className="text-cyan-300 font-medium">Analyzing your voice for emotions...</p>
+            <div className="flex justify-center space-x-1">
+              {[...Array(3)].map((_, i) => (
+                <div
+                  key={i}
+                  className="w-2 h-2 bg-cyan-500 rounded-full animate-bounce"
+                  style={{ animationDelay: `${i * 0.15}s` }}
+                />
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </div>
